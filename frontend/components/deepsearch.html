@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --transition: 0.25s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #fff;
+      --bg-secondary: #fafafa;
+      --bg-tertiary: #f4f4f5;
+      --bg-inverse: #111;
+      --text-primary: #111;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --text-inverse: #fff;
+      --border: #e4e4e7;
+      --border-light: #f4f4f5;
+      --shadow: rgba(0,0,0,0.08);
+      --highlight: #fef9c3;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #18181b;
+      --bg-secondary: #111;
+      --bg-tertiary: #27272a;
+      --bg-inverse: #fafafa;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --text-inverse: #111;
+      --border: #3f3f46;
+      --border-light: #27272a;
+      --shadow: rgba(0,0,0,0.4);
+      --highlight: #422006;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .search-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Header */
+    .search-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .theme-toggle span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background var(--transition);
+      border: 1px solid var(--border);
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      background: var(--text-primary);
+      border-radius: 50%;
+      transition: transform 0.25s ease, background var(--transition);
+    }
+
+    [data-theme="dark"] .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    /* Search Box */
+    .search-box {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 1rem 1rem 1rem 3rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 3px var(--bg-tertiary);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-shortcut {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .key {
+      padding: 0.25rem 0.5rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      font-family: "SF Mono", Monaco, "Courier New", monospace;
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--bg-inverse);
+      color: var(--text-inverse);
+      border-color: var(--bg-inverse);
+    }
+
+    .filter-divider {
+      width: 1px;
+      background: var(--border);
+      margin: 0 0.25rem;
+    }
+
+    .filter-select {
+      padding: 0.5rem 2rem 0.5rem 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2371717a' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .filter-select:hover,
+    .filter-select:focus {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    /* Results Header */
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-count {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .results-count strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .sort-select {
+      padding: 0.375rem 1.75rem 0.375rem 0.625rem;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2371717a' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.5rem center;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    /* Results List */
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .result-item {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .result-item:hover {
+      border-color: var(--text-muted);
+      box-shadow: 0 4px 12px var(--shadow);
+      transform: translateY(-1px);
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-type {
+      padding: 0.25rem 0.5rem;
+      background: var(--bg-tertiary);
+      border-radius: 0.25rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .result-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .result-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.375rem;
+      letter-spacing: -0.01em;
+    }
+
+    .result-excerpt {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .result-excerpt mark {
+      background: var(--highlight);
+      color: inherit;
+      padding: 0.1em 0.2em;
+      border-radius: 0.2em;
+    }
+
+    .result-tags {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 0.25rem 0.625rem;
+      background: var(--bg-secondary);
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      transition: background var(--transition);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    .empty-state h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+
+    .page-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .page-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .page-btn.active {
+      background: var(--bg-inverse);
+      color: var(--text-inverse);
+      border-color: var(--bg-inverse);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="search-container">
+    <div class="search-header">
+      <h1>Search</h1>
+      <div class="theme-toggle">
+        <span>☀</span>
+        <div class="toggle-switch" id="themeToggle"></div>
+        <span>☾</span>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search memories, documents, notes..." value="machine learning">
+      <div class="search-shortcut">
+        <span class="key">⌘</span>
+        <span class="key">K</span>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Memories</button>
+      <button class="filter-btn">Documents</button>
+      <button class="filter-btn">Notes</button>
+      <div class="filter-divider"></div>
+      <select class="filter-select">
+        <option>Any time</option>
+        <option>Past 24 hours</option>
+        <option>Past week</option>
+        <option>Past month</option>
+        <option>Past year</option>
+      </select>
+    </div>
+
+    <div class="results-header">
+      <span class="results-count"><strong>24</strong> results for "machine learning"</span>
+      <select class="sort-select">
+        <option>Most relevant</option>
+        <option>Most recent</option>
+        <option>Oldest first</option>
+      </select>
+    </div>
+
+    <div class="results-list">
+      <div class="result-item">
+        <div class="result-meta">
+          <span class="result-type">Memory</span>
+          <span class="result-date">2 hours ago</span>
+        </div>
+        <h3 class="result-title">Transformer Architecture Overview</h3>
+        <p class="result-excerpt">Discussion about how <mark>machine learning</mark> transformers use self-attention mechanisms to process sequential data more efficiently than traditional RNNs...</p>
+        <div class="result-tags">
+          <span class="tag">AI</span>
+          <span class="tag">Deep Learning</span>
+          <span class="tag">NLP</span>
+        </div>
+      </div>
+
+      <div class="result-item">
+        <div class="result-meta">
+          <span class="result-type">Document</span>
+          <span class="result-date">Yesterday</span>
+        </div>
+        <h3 class="result-title">Project Proposal: Recommendation System</h3>
+        <p class="result-excerpt">A comprehensive proposal for implementing <mark>machine learning</mark>-based recommendations using collaborative filtering and content-based approaches...</p>
+        <div class="result-tags">
+          <span class="tag">Project</span>
+          <span class="tag">Recommendations</span>
+        </div>
+      </div>
+
+      <div class="result-item">
+        <div class="result-meta">
+          <span class="result-type">Note</span>
+          <span class="result-date">3 days ago</span>
+        </div>
+        <h3 class="result-title">Meeting Notes: ML Team Standup</h3>
+        <p class="result-excerpt">Weekly sync with the <mark>machine learning</mark> team. Discussed progress on the classification model, upcoming deadlines, and resource allocation...</p>
+        <div class="result-tags">
+          <span class="tag">Meeting</span>
+          <span class="tag">Team</span>
+        </div>
+      </div>
+
+      <div class="result-item">
+        <div class="result-meta">
+          <span class="result-type">Memory</span>
+          <span class="result-date">1 week ago</span>
+        </div>
+        <h3 class="result-title">Gradient Descent Optimization Techniques</h3>
+        <p class="result-excerpt">Notes on various optimization algorithms used in <mark>machine learning</mark> including SGD, Adam, RMSprop, and their trade-offs in different scenarios...</p>
+        <div class="result-tags">
+          <span class="tag">Optimization</span>
+          <span class="tag">Training</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination">
+      <button class="page-btn" disabled>←</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <button class="page-btn">→</button>
+    </div>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const searchInput = document.getElementById('searchInput');
+
+    // Theme handling
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Page buttons
+    document.querySelectorAll('.page-btn:not(:disabled)').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.textContent === '←' || btn.textContent === '→') return;
+        document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Keyboard shortcut
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --transition: 0.25s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #fff;
+      --bg-secondary: #fafafa;
+      --bg-tertiary: #f4f4f5;
+      --bg-inverse: #111;
+      --text-primary: #111;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --text-inverse: #fff;
+      --border: #e4e4e7;
+      --shadow: rgba(0,0,0,0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #18181b;
+      --bg-secondary: #111;
+      --bg-tertiary: #27272a;
+      --bg-inverse: #fafafa;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --text-inverse: #111;
+      --border: #3f3f46;
+      --shadow: rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.5rem;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .theme-toggle span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background var(--transition);
+      border: 1px solid var(--border);
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      background: var(--text-primary);
+      border-radius: 50%;
+      transition: transform 0.25s ease, background var(--transition);
+    }
+
+    [data-theme="dark"] .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    /* Search Container */
+    .search-wrapper {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 20vh;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.875rem 1rem 0.875rem 2.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.625rem;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 3px var(--bg-tertiary);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.875rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: color var(--transition);
+    }
+
+    .search-shortcut {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 0.25rem;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .search-input:focus ~ .search-shortcut {
+      opacity: 0;
+    }
+
+    .key {
+      padding: 0.2rem 0.4rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      font-family: "SF Mono", Monaco, "Courier New", monospace;
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+
+    /* Results Dropdown */
+    .results-dropdown {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      right: 0;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 0.625rem;
+      box-shadow: 0 8px 24px var(--shadow);
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: all 0.2s ease;
+    }
+
+    .results-dropdown.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .result-item:hover,
+    .result-item.active {
+      background: var(--bg-tertiary);
+    }
+
+    .result-icon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-secondary);
+      border-radius: 0.375rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+
+    .result-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .result-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .result-action {
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .result-item:hover .result-action,
+    .result-item.active .result-action {
+      opacity: 1;
+    }
+
+    .results-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.625rem 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+    }
+
+    .results-footer-keys {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .results-footer-keys span {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .no-results {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="theme-toggle">
+    <span>☀</span>
+    <div class="toggle-switch" id="themeToggle"></div>
+    <span>☾</span>
+  </div>
+
+  <div class="search-wrapper">
+    <div class="search-box">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search..." autocomplete="off">
+      <div class="search-shortcut">
+        <span class="key">⌘</span>
+        <span class="key">K</span>
+      </div>
+
+      <div class="results-dropdown" id="resultsDropdown">
+        <div class="results-list" id="resultsList">
+          <div class="result-item active" data-index="0">
+            <div class="result-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+            </div>
+            <div class="result-info">
+              <div class="result-title">Project Notes</div>
+              <div class="result-meta">Document · Updated 2h ago</div>
+            </div>
+            <span class="result-action">Open ↵</span>
+          </div>
+          <div class="result-item" data-index="1">
+            <div class="result-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </div>
+            <div class="result-info">
+              <div class="result-title">API Integration Memory</div>
+              <div class="result-meta">Memory · Saved yesterday</div>
+            </div>
+            <span class="result-action">Open ↵</span>
+          </div>
+          <div class="result-item" data-index="2">
+            <div class="result-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </div>
+            <div class="result-info">
+              <div class="result-title">Weekly Tasks</div>
+              <div class="result-meta">Note · 12 items</div>
+            </div>
+            <span class="result-action">Open ↵</span>
+          </div>
+        </div>
+        <div class="results-footer">
+          <div class="results-footer-keys">
+            <span><span class="key">↑</span><span class="key">↓</span> Navigate</span>
+            <span><span class="key">↵</span> Open</span>
+            <span><span class="key">esc</span> Close</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const searchInput = document.getElementById('searchInput');
+    const resultsDropdown = document.getElementById('resultsDropdown');
+    const resultsList = document.getElementById('resultsList');
+
+    let activeIndex = 0;
+
+    // Sample data
+    const items = [
+      { title: 'Project Notes', type: 'Document', meta: 'Updated 2h ago', icon: 'doc' },
+      { title: 'API Integration Memory', type: 'Memory', meta: 'Saved yesterday', icon: 'memory' },
+      { title: 'Weekly Tasks', type: 'Note', meta: '12 items', icon: 'list' },
+      { title: 'Meeting Summary', type: 'Document', meta: 'Updated 3d ago', icon: 'doc' },
+      { title: 'Research Notes', type: 'Memory', meta: 'Saved last week', icon: 'memory' },
+    ];
+
+    // Theme handling
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+
+    // Show/hide dropdown
+    searchInput.addEventListener('focus', () => {
+      if (searchInput.value.length > 0 || true) { // Show on focus
+        resultsDropdown.classList.add('visible');
+      }
+    });
+
+    searchInput.addEventListener('blur', (e) => {
+      setTimeout(() => {
+        resultsDropdown.classList.remove('visible');
+      }, 150);
+    });
+
+    // Filter results
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.toLowerCase();
+      const filtered = items.filter(item => 
+        item.title.toLowerCase().includes(query) || 
+        item.type.toLowerCase().includes(query)
+      );
+
+      renderResults(filtered);
+      activeIndex = 0;
+      updateActiveItem();
+    });
+
+    function getIcon(type) {
+      const icons = {
+        doc: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`,
+        memory: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`,
+        list: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>`
+      };
+      return icons[type] || icons.doc;
+    }
+
+    function renderResults(results) {
+      if (results.length === 0) {
+        resultsList.innerHTML = `<div class="no-results">No results found</div>`;
+        return;
+      }
+
+      resultsList.innerHTML = results.map((item, i) => `
+        <div class="result-item${i === 0 ? ' active' : ''}" data-index="${i}">
+          <div class="result-icon">${getIcon(item.icon)}</div>
+          <div class="result-info">
+            <div class="result-title">${item.title}</div>
+            <div class="result-meta">${item.type} · ${item.meta}</div>
+          </div>
+          <span class="result-action">Open ↵</span>
+        </div>
+      `).join('');
+
+      // Add hover listeners
+      document.querySelectorAll('.result-item').forEach((el, i) => {
+        el.addEventListener('mouseenter', () => {
+          activeIndex = i;
+          updateActiveItem();
+        });
+        el.addEventListener('click', () => {
+          selectItem(i);
+        });
+      });
+    }
+
+    function updateActiveItem() {
+      document.querySelectorAll('.result-item').forEach((el, i) => {
+        el.classList.toggle('active', i === activeIndex);
+      });
+    }
+
+    function selectItem(index) {
+      const items = document.querySelectorAll('.result-item');
+      if (items[index]) {
+        const title = items[index].querySelector('.result-title').textContent;
+        alert(`Opening: ${title}`);
+        searchInput.blur();
+      }
+    }
+
+    // Keyboard navigation
+    searchInput.addEventListener('keydown', (e) => {
+      const items = document.querySelectorAll('.result-item');
+      
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = Math.min(activeIndex + 1, items.length - 1);
+        updateActiveItem();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex = Math.max(activeIndex - 1, 0);
+        updateActiveItem();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        selectItem(activeIndex);
+      } else if (e.key === 'Escape') {
+        searchInput.blur();
+      }
+    });
+
+    // Global shortcut
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+    });
+  </script>
+</body>
+</html>

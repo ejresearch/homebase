@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --transition: 0.25s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #fff;
+      --bg-secondary: #fafafa;
+      --bg-tertiary: #f4f4f5;
+      --bg-inverse: #111;
+      --text-primary: #111;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --text-inverse: #fff;
+      --border: #e4e4e7;
+      --border-light: #f4f4f5;
+      --shadow: rgba(0,0,0,0.08);
+      --success: #22c55e;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #111;
+      --bg-secondary: #0a0a0a;
+      --bg-tertiary: #18181b;
+      --bg-inverse: #fafafa;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #52525b;
+      --text-inverse: #111;
+      --border: #27272a;
+      --border-light: #18181b;
+      --shadow: rgba(0,0,0,0.4);
+      --success: #4ade80;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* Header */
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.5rem;
+      background: var(--bg-primary);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 0.5rem;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .doc-title {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      outline: none;
+      padding: 0.375rem 0.5rem;
+      border-radius: 0.375rem;
+      min-width: 200px;
+      transition: background 0.2s ease;
+    }
+
+    .doc-title:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .doc-title:focus {
+      background: var(--bg-tertiary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .save-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      transition: background 0.2s ease;
+    }
+
+    .save-dot.saving {
+      background: var(--text-muted);
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .theme-toggle span {
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background var(--transition);
+      border: 1px solid var(--border);
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      background: var(--text-primary);
+      border-radius: 50%;
+      transition: transform 0.25s ease, background var(--transition);
+    }
+
+    [data-theme="dark"] .toggle-switch::after {
+      transform: translateX(16px);
+    }
+
+    /* Editor Area */
+    .editor-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .editor-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      justify-content: center;
+      padding: 3rem 1.5rem 6rem;
+    }
+
+    .editor-content {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .editor-textarea {
+      width: 100%;
+      min-height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 1.125rem;
+      line-height: 1.8;
+      color: var(--text-primary);
+      transition: color var(--transition);
+    }
+
+    .editor-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Selection styling */
+    .editor-textarea::selection {
+      background: var(--bg-inverse);
+      color: var(--text-inverse);
+    }
+
+    /* Footer */
+    .editor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.625rem 1.5rem;
+      background: var(--bg-primary);
+      border-top: 1px solid var(--border);
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .stats {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .stat {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+
+    .stat strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+      transition: color var(--transition);
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Focus mode */
+    .focus-mode .editor-header,
+    .focus-mode .editor-footer {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .focus-mode .editor-header:hover,
+    .focus-mode .editor-footer:hover,
+    .focus-mode:hover .editor-header,
+    .focus-mode:hover .editor-footer {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .focus-mode .editor-header,
+    .focus-mode .editor-footer {
+      transition: opacity 0.3s ease;
+    }
+
+    /* Command hint */
+    .command-hint {
+      position: fixed;
+      bottom: 4rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.875rem;
+      background: var(--bg-inverse);
+      color: var(--text-inverse);
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, background var(--transition), color var(--transition);
+    }
+
+    .command-hint.visible {
+      opacity: 1;
+    }
+
+    .command-hint .key {
+      padding: 0.125rem 0.375rem;
+      background: rgba(255,255,255,0.2);
+      border-radius: 0.25rem;
+      font-family: "SF Mono", Monaco, "Courier New", monospace;
+      font-size: 0.6875rem;
+    }
+
+    [data-theme="dark"] .command-hint .key {
+      background: rgba(0,0,0,0.3);
+    }
+
+    @media (max-width: 600px) {
+      .editor-scroll {
+        padding: 2rem 1rem 4rem;
+      }
+
+      .editor-textarea {
+        font-size: 1rem;
+      }
+
+      .stats {
+        gap: 1rem;
+      }
+
+      .doc-title {
+        min-width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="editor-header">
+    <div class="header-left">
+      <button class="back-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <input type="text" class="doc-title" value="Untitled Document" id="docTitle">
+    </div>
+    <div class="header-right">
+      <div class="save-status">
+        <div class="save-dot" id="saveDot"></div>
+        <span id="saveText">Saved</span>
+      </div>
+      <div class="theme-toggle">
+        <span>☀</span>
+        <div class="toggle-switch" id="themeToggle"></div>
+        <span>☾</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="editor-wrapper">
+    <div class="editor-scroll">
+      <div class="editor-content">
+        <textarea 
+          class="editor-textarea" 
+          id="editor" 
+          placeholder="Start writing..."
+          autofocus
+        >The art of writing is the art of discovering what you believe.
+
+Every sentence is a journey from uncertainty to clarity. You begin with a vague notion, a whisper of an idea, and through the act of putting words on the page, you find out what you actually think.
+
+This is why writing is so difficult and so rewarding. It's not transcription—it's excavation. You're not copying thoughts from your mind to the page. You're using the page to find thoughts you didn't know you had.</textarea>
+      </div>
+    </div>
+  </div>
+
+  <footer class="editor-footer">
+    <div class="stats">
+      <span class="stat"><strong id="wordCount">0</strong> words</span>
+      <span class="stat"><strong id="charCount">0</strong> characters</span>
+      <span class="stat"><strong id="readTime">0</strong> min read</span>
+    </div>
+    <div class="footer-actions">
+      <button class="action-btn" id="focusBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+        Focus
+      </button>
+      <button class="action-btn" id="exportBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Export
+      </button>
+    </div>
+  </footer>
+
+  <div class="command-hint" id="commandHint">
+    <span class="key">⌘</span><span class="key">S</span> to save
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const editor = document.getElementById('editor');
+    const docTitle = document.getElementById('docTitle');
+    const wordCount = document.getElementById('wordCount');
+    const charCount = document.getElementById('charCount');
+    const readTime = document.getElementById('readTime');
+    const saveDot = document.getElementById('saveDot');
+    const saveText = document.getElementById('saveText');
+    const focusBtn = document.getElementById('focusBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const commandHint = document.getElementById('commandHint');
+
+    let saveTimeout;
+    let lastSaved = editor.value;
+
+    // Theme handling
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+
+    // Stats calculation
+    function updateStats() {
+      const text = editor.value;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const chars = text.length;
+      const minutes = Math.ceil(words / 200);
+
+      wordCount.textContent = words.toLocaleString();
+      charCount.textContent = chars.toLocaleString();
+      readTime.textContent = minutes;
+    }
+
+    // Autosave
+    function triggerSave() {
+      if (editor.value === lastSaved) return;
+
+      saveDot.classList.add('saving');
+      saveText.textContent = 'Saving...';
+
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        // Simulate save
+        lastSaved = editor.value;
+        saveDot.classList.remove('saving');
+        saveText.textContent = 'Saved';
+        
+        // Store in localStorage
+        localStorage.setItem('editor-content', editor.value);
+        localStorage.setItem('editor-title', docTitle.value);
+      }, 800);
+    }
+
+    // Load saved content
+    const savedContent = localStorage.getItem('editor-content');
+    const savedTitle = localStorage.getItem('editor-title');
+    if (savedContent) editor.value = savedContent;
+    if (savedTitle) docTitle.value = savedTitle;
+    lastSaved = editor.value;
+
+    // Event listeners
+    editor.addEventListener('input', () => {
+      updateStats();
+      triggerSave();
+    });
+
+    docTitle.addEventListener('input', triggerSave);
+
+    // Auto-resize textarea
+    function autoResize() {
+      editor.style.height = 'auto';
+      editor.style.height = editor.scrollHeight + 'px';
+    }
+    editor.addEventListener('input', autoResize);
+    autoResize();
+
+    // Focus mode
+    focusBtn.addEventListener('click', () => {
+      document.body.classList.toggle('focus-mode');
+      focusBtn.textContent = document.body.classList.contains('focus-mode') ? 'Exit Focus' : 'Focus';
+    });
+
+    // Export
+    exportBtn.addEventListener('click', () => {
+      const blob = new Blob([editor.value], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${docTitle.value || 'document'}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault();
+        triggerSave();
+        
+        commandHint.textContent = 'Saved!';
+        commandHint.classList.add('visible');
+        setTimeout(() => {
+          commandHint.classList.remove('visible');
+          commandHint.innerHTML = '<span class="key">⌘</span><span class="key">S</span> to save';
+        }, 1500);
+      }
+
+      // Escape to exit focus mode
+      if (e.key === 'Escape' && document.body.classList.contains('focus-mode')) {
+        document.body.classList.remove('focus-mode');
+        focusBtn.textContent = 'Focus';
+      }
+    });
+
+    // Initial stats
+    updateStats();
+  </script>
+</body>
+</html>

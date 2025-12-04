@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --transition: 0.3s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #fff;
+      --bg-secondary: #fafafa;
+      --bg-tertiary: #f4f4f5;
+      --bg-inverse: #111;
+      --text-primary: #111;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --text-inverse: #fff;
+      --border: #e4e4e7;
+      --shadow: rgba(0,0,0,0.15);
+      --glow: rgba(255,255,255,0.03);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #18181b;
+      --bg-secondary: #111;
+      --bg-tertiary: #27272a;
+      --bg-inverse: #fafafa;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --text-inverse: #111;
+      --border: #3f3f46;
+      --shadow: rgba(0,0,0,0.4);
+      --glow: rgba(255,255,255,0.02);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* Left Panel */
+    .brand-panel {
+      flex: 1;
+      background: var(--bg-inverse);
+      color: var(--text-inverse);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .brand-panel::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .brand-logo {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-message {
+      max-width: 320px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-message h2 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .brand-message p {
+      font-size: 0.9375rem;
+      opacity: 0.5;
+      line-height: 1.7;
+    }
+
+    .brand-footer {
+      font-size: 0.75rem;
+      opacity: 0.3;
+    }
+
+    /* Right Panel - Form */
+    .form-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-primary);
+      transition: background var(--transition);
+    }
+
+    .form-header-bar {
+      display: flex;
+      justify-content: flex-end;
+      padding: 1.25rem 2rem;
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .theme-toggle span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background var(--transition);
+      border: 1px solid var(--border);
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      background: var(--text-primary);
+      border-radius: 50%;
+      transition: transform 0.25s ease, background var(--transition);
+    }
+
+    [data-theme="dark"] .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    .form-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .form-container {
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .form-header {
+      margin-bottom: 2rem;
+    }
+
+    .form-header h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-header p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+      transition: color var(--transition);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.8125rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.625rem;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .form-group input:focus {
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 3px var(--bg-tertiary);
+    }
+
+    .form-group input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+
+    .remember input[type="checkbox"] {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+      background: var(--bg-primary);
+    }
+
+    .remember input[type="checkbox"]:checked {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .remember input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 5px;
+      width: 4px;
+      height: 8px;
+      border: solid var(--bg-primary);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .forgot-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .forgot-link:hover {
+      color: var(--text-primary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.875rem;
+      background: var(--bg-inverse);
+      color: var(--text-inverse);
+      border: none;
+      border-radius: 0.625rem;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 1.75rem 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      transition: background var(--transition);
+    }
+
+    .divider span {
+      padding: 0 1rem;
+    }
+
+    .alt-login {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .alt-btn {
+      flex: 1;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.625rem;
+      background: var(--bg-primary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .alt-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .signup-link {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .signup-link a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .signup-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* Error state */
+    .form-group.error input {
+      border-color: var(--text-primary);
+    }
+
+    .error-message {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 0.375rem;
+      display: none;
+    }
+
+    .form-group.error .error-message {
+      display: block;
+    }
+
+    @media (max-width: 800px) {
+      body {
+        flex-direction: column;
+      }
+
+      .brand-panel {
+        flex: none;
+        padding: 2rem;
+        min-height: auto;
+      }
+
+      .brand-message {
+        display: none;
+      }
+
+      .brand-footer {
+        display: none;
+      }
+
+      .form-panel {
+        flex: 1;
+      }
+
+      .form-content {
+        align-items: flex-start;
+        padding-top: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-panel">
+    <div class="brand-logo">Company</div>
+    <div class="brand-message">
+      <h2>Welcome back.</h2>
+      <p>Sign in to access your account and continue where you left off.</p>
+    </div>
+    <div class="brand-footer">Secure login</div>
+  </div>
+
+  <div class="form-panel">
+    <div class="form-header-bar">
+      <div class="theme-toggle">
+        <span>☀</span>
+        <div class="toggle-switch" id="themeToggle"></div>
+        <span>☾</span>
+      </div>
+    </div>
+
+    <div class="form-content">
+      <div class="form-container">
+        <div class="form-header">
+          <h1>Sign in</h1>
+          <p>Enter your credentials below</p>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="you@example.com" required>
+            <div class="error-message">Please enter a valid email</div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="••••••••" required>
+            <div class="error-message">Password is required</div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember">
+              <input type="checkbox">
+              <span>Remember me</span>
+            </label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="submit-btn">Sign In</button>
+        </form>
+
+        <div class="divider"><span>or</span></div>
+
+        <div class="alt-login">
+          <button class="alt-btn">Google</button>
+          <button class="alt-btn">GitHub</button>
+        </div>
+
+        <div class="signup-link">
+          Don't have an account? <a href="#">Sign up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+
+    // Form validation
+    const form = document.getElementById('loginForm');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      let valid = true;
+
+      document.querySelectorAll('.form-group').forEach(g => g.classList.remove('error'));
+
+      if (!emailInput.value || !emailInput.value.includes('@')) {
+        emailInput.closest('.form-group').classList.add('error');
+        valid = false;
+      }
+
+      if (!passwordInput.value) {
+        passwordInput.closest('.form-group').classList.add('error');
+        valid = false;
+      }
+
+      if (valid) {
+        const btn = form.querySelector('.submit-btn');
+        btn.textContent = 'Signing in...';
+        btn.disabled = true;
+
+        setTimeout(() => {
+          alert('Login successful (demo)');
+          btn.textContent = 'Sign In';
+          btn.disabled = false;
+        }, 1500);
+      }
+    });
+  </script>
+</body>
+</html>
