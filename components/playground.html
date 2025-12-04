@@ -5,15 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LLM Playground</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --transition: 0.25s ease;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --transition: 0.25s ease; }
 
     [data-theme="light"] {
       --bg-primary: #fff;
@@ -46,7 +39,6 @@
       background: var(--bg-secondary);
       color: var(--text-primary);
       min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
       transition: background var(--transition), color var(--transition);
     }
 
@@ -56,7 +48,6 @@
       padding: 2rem 1.5rem;
     }
 
-    /* Header */
     header {
       display: flex;
       align-items: center;
@@ -64,58 +55,24 @@
       margin-bottom: 2rem;
     }
 
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
+    header h1 { font-size: 1.5rem; font-weight: 600; }
 
-    .theme-toggle {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .theme-toggle span {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .toggle-switch {
-      position: relative;
-      width: 44px;
-      height: 24px;
+    .icon-btn {
       background: var(--bg-tertiary);
-      border-radius: 12px;
-      cursor: pointer;
       border: 1px solid var(--border);
-      transition: background var(--transition);
+      border-radius: 0.5rem;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 1rem;
     }
 
-    .toggle-switch::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 16px;
-      height: 16px;
-      background: var(--text-primary);
-      border-radius: 50%;
-      transition: transform 0.25s ease, background var(--transition);
-    }
-
-    [data-theme="dark"] .toggle-switch::after {
-      transform: translateX(20px);
-    }
-
-    /* Config Panel */
     .config-panel {
       background: var(--bg-primary);
       border: 1px solid var(--border);
       border-radius: 0.75rem;
       padding: 1.25rem;
       margin-bottom: 1.5rem;
-      transition: background var(--transition), border-color var(--transition);
     }
 
     .config-row {
@@ -145,30 +102,24 @@
       border-radius: 0.5rem;
       background: var(--bg-primary);
       color: var(--text-primary);
-      font-family: inherit;
       font-size: 0.875rem;
       outline: none;
-      transition: all 0.2s ease;
     }
 
     .config-group input[type="password"] {
-      font-family: "SF Mono", Monaco, "Courier New", monospace;
-      font-size: 0.8125rem;
+      font-family: monospace;
     }
 
     .config-group select:focus,
     .config-group input:focus {
       border-color: var(--text-primary);
-      box-shadow: 0 0 0 3px var(--bg-tertiary);
     }
 
-    /* Chat Area */
     .chat-panel {
       background: var(--bg-primary);
       border: 1px solid var(--border);
       border-radius: 0.75rem;
       overflow: hidden;
-      transition: background var(--transition), border-color var(--transition);
     }
 
     .messages {
@@ -186,6 +137,7 @@
       border-radius: 1rem;
       font-size: 0.9375rem;
       line-height: 1.5;
+      white-space: pre-wrap;
       animation: fadeIn 0.2s ease;
     }
 
@@ -207,32 +159,19 @@
       border-bottom-left-radius: 0.25rem;
     }
 
-    .message.assistant pre {
-      margin: 0.5rem 0;
-      padding: 0.75rem;
-      background: var(--bg-secondary);
-      border-radius: 0.375rem;
-      overflow-x: auto;
-      font-family: "SF Mono", Monaco, "Courier New", monospace;
-      font-size: 0.8125rem;
-    }
-
     .message .provider-tag {
       font-size: 0.625rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
       opacity: 0.5;
       margin-bottom: 0.25rem;
     }
 
-    /* Input Area */
     .input-area {
       display: flex;
       gap: 0.75rem;
       padding: 1rem 1.25rem;
       border-top: 1px solid var(--border);
-      transition: border-color var(--transition);
     }
 
     .input-area textarea {
@@ -248,16 +187,11 @@
       outline: none;
       min-height: 44px;
       max-height: 120px;
-      transition: all 0.2s ease;
     }
 
     .input-area textarea:focus {
       background: var(--bg-primary);
       border-color: var(--text-primary);
-    }
-
-    .input-area textarea::placeholder {
-      color: var(--text-muted);
     }
 
     .send-btn {
@@ -266,23 +200,13 @@
       color: var(--text-inverse);
       border: none;
       border-radius: 0.625rem;
-      font-family: inherit;
       font-size: 0.875rem;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
-    .send-btn:hover {
-      opacity: 0.85;
-    }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .send-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* Status */
     .status {
       padding: 0.75rem 1.25rem;
       border-top: 1px solid var(--border);
@@ -290,22 +214,14 @@
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
-      transition: border-color var(--transition);
     }
 
-    .status .error {
-      color: #ef4444;
-    }
+    .status .error { color: #ef4444; }
 
-    /* Empty State */
     .empty-state {
       text-align: center;
       padding: 3rem;
       color: var(--text-muted);
-    }
-
-    .empty-state p {
-      font-size: 0.9375rem;
     }
   </style>
 </head>
@@ -313,11 +229,7 @@
   <div class="container">
     <header>
       <h1>LLM Playground</h1>
-      <div class="theme-toggle">
-        <span>☀</span>
-        <div class="toggle-switch" id="themeToggle"></div>
-        <span>☾</span>
-      </div>
+      <button id="themeBtn" class="icon-btn" title="Toggle theme">&#9790;</button>
     </header>
 
     <div class="config-panel">
@@ -328,18 +240,16 @@
             <option value="openai">OpenAI</option>
             <option value="anthropic">Anthropic</option>
             <option value="google">Google</option>
-            <option value="xai">xAI (Grok)</option>
+            <option value="xai">xAI</option>
           </select>
         </div>
         <div class="config-group">
           <label>Model</label>
-          <select id="model">
-            <option value="gpt-4o">gpt-4o</option>
-          </select>
+          <select id="model"></select>
         </div>
         <div class="config-group">
           <label>API Key</label>
-          <input type="password" id="apiKey" placeholder="sk-...">
+          <input type="password" id="apiKey" placeholder="Enter API key...">
         </div>
       </div>
     </div>
@@ -362,130 +272,177 @@
   </div>
 
   <script>
-    // Elements
-    const html = document.documentElement;
-    const themeToggle = document.getElementById('themeToggle');
-    const providerSelect = document.getElementById('provider');
-    const modelSelect = document.getElementById('model');
-    const apiKeyInput = document.getElementById('apiKey');
-    const messagesEl = document.getElementById('messages');
-    const userInput = document.getElementById('userInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const statusText = document.getElementById('statusText');
-    const latencyEl = document.getElementById('latency');
-
-    // Config
-    const API_URL = 'http://localhost:8000';
-    
-    const MODELS = {
-      openai: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo', 'gpt-3.5-turbo'],
-      anthropic: ['claude-sonnet-4-20250514', 'claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022'],
-      google: ['gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-1.5-flash'],
-      xai: ['grok-3', 'grok-3-fast', 'grok-2'],
+    // ==========================================================================
+    // CONFIG - Direct API calls to providers (no backend needed)
+    // ==========================================================================
+    const PROVIDERS = {
+      openai: {
+        models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo', 'gpt-3.5-turbo'],
+        endpoint: 'https://api.openai.com/v1/chat/completions',
+        authHeader: (key) => ({ 'Authorization': `Bearer ${key}` }),
+        buildBody: (messages, model) => ({ model, messages, stream: true }),
+        parseChunk: (data) => data.choices?.[0]?.delta?.content || ''
+      },
+      anthropic: {
+        models: ['claude-sonnet-4-20250514', 'claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022'],
+        endpoint: 'https://api.anthropic.com/v1/messages',
+        authHeader: (key) => ({ 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }),
+        buildBody: (messages, model) => ({ model, messages, max_tokens: 4096, stream: true }),
+        parseChunk: (data) => data.type === 'content_block_delta' ? data.delta?.text || '' : ''
+      },
+      google: {
+        models: ['gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-1.5-flash'],
+        endpoint: (model, key) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${key}`,
+        authHeader: () => ({}),
+        buildBody: (messages) => ({
+          contents: messages.map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }]
+          }))
+        }),
+        parseChunk: (data) => data.candidates?.[0]?.content?.parts?.[0]?.text || ''
+      },
+      xai: {
+        models: ['grok-3', 'grok-3-fast', 'grok-2'],
+        endpoint: 'https://api.x.ai/v1/chat/completions',
+        authHeader: (key) => ({ 'Authorization': `Bearer ${key}` }),
+        buildBody: (messages, model) => ({ model, messages, stream: true }),
+        parseChunk: (data) => data.choices?.[0]?.delta?.content || ''
+      }
     };
 
+    // ==========================================================================
+    // STATE
+    // ==========================================================================
     let messages = [];
+    let apiKeys = JSON.parse(localStorage.getItem('playground_apiKeys') || '{}');
 
-    // Theme
+    // ==========================================================================
+    // DOM
+    // ==========================================================================
+    const $ = (sel) => document.querySelector(sel);
+    const providerSelect = $('#provider');
+    const modelSelect = $('#model');
+    const apiKeyInput = $('#apiKey');
+    const messagesEl = $('#messages');
+    const userInput = $('#userInput');
+    const sendBtn = $('#sendBtn');
+    const statusText = $('#statusText');
+    const latencyEl = $('#latency');
+    const themeBtn = $('#themeBtn');
+
+    // ==========================================================================
+    // THEME
+    // ==========================================================================
     const savedTheme = localStorage.getItem('theme') || 'light';
-    html.setAttribute('data-theme', savedTheme);
+    document.documentElement.setAttribute('data-theme', savedTheme);
 
-    themeToggle.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      html.setAttribute('data-theme', next);
+    themeBtn.onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('theme', next);
-    });
+    };
 
-    // Update models when provider changes
-    providerSelect.addEventListener('change', () => {
+    // ==========================================================================
+    // PROVIDER/MODEL
+    // ==========================================================================
+    function updateModels() {
       const provider = providerSelect.value;
-      const models = MODELS[provider] || [];
+      const models = PROVIDERS[provider]?.models || [];
       modelSelect.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join('');
-    });
+      apiKeyInput.value = apiKeys[provider] || '';
+    }
 
-    // Auto-resize textarea
-    userInput.addEventListener('input', () => {
-      userInput.style.height = 'auto';
-      userInput.style.height = Math.min(userInput.scrollHeight, 120) + 'px';
-    });
+    providerSelect.onchange = updateModels;
+    updateModels();
 
-    // Send message
+    apiKeyInput.onchange = () => {
+      apiKeys[providerSelect.value] = apiKeyInput.value;
+      localStorage.setItem('playground_apiKeys', JSON.stringify(apiKeys));
+    };
+
+    // ==========================================================================
+    // STREAMING
+    // ==========================================================================
+    async function* streamChat(provider, model, msgs, apiKey) {
+      const config = PROVIDERS[provider];
+      const endpoint = typeof config.endpoint === 'function'
+        ? config.endpoint(model, apiKey)
+        : config.endpoint;
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...config.authHeader(apiKey) },
+        body: JSON.stringify(config.buildBody(msgs, model))
+      });
+
+      if (!response.ok) {
+        const err = await response.text();
+        throw new Error(err);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        for (const line of chunk.split('\n')) {
+          if (line.startsWith('data: ') && !line.includes('[DONE]')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              const text = config.parseChunk(data);
+              if (text) yield text;
+            } catch {}
+          }
+        }
+      }
+    }
+
+    // ==========================================================================
+    // SEND MESSAGE
+    // ==========================================================================
     async function sendMessage() {
       const content = userInput.value.trim();
       const apiKey = apiKeyInput.value.trim();
-      
+
       if (!content) return;
       if (!apiKey) {
         statusText.innerHTML = '<span class="error">Please enter an API key</span>';
         return;
       }
 
-      // Clear empty state
       if (messages.length === 0) {
         messagesEl.innerHTML = '';
       }
 
-      // Add user message
       messages.push({ role: 'user', content });
       renderMessage({ role: 'user', content });
       userInput.value = '';
-      userInput.style.height = 'auto';
 
-      // Disable input
       sendBtn.disabled = true;
       statusText.textContent = 'Thinking...';
       const startTime = Date.now();
 
       try {
-        const response = await fetch(`${API_URL}/v1/chat/stream`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            provider: providerSelect.value,
-            model: modelSelect.value,
-            messages: messages,
-            api_key: apiKey,
-          }),
-        });
+        const provider = providerSelect.value;
+        const model = modelSelect.value;
 
-        if (!response.ok) {
-          const error = await response.text();
-          throw new Error(error);
-        }
-
-        // Create assistant message element
         const msgEl = document.createElement('div');
         msgEl.className = 'message assistant';
-        msgEl.innerHTML = `<div class="provider-tag">${providerSelect.value} · ${modelSelect.value}</div><span class="content"></span>`;
+        msgEl.innerHTML = `<div class="provider-tag">${provider} · ${model}</div><span class="content"></span>`;
         messagesEl.appendChild(msgEl);
         messagesEl.scrollTop = messagesEl.scrollHeight;
 
         const contentEl = msgEl.querySelector('.content');
         let fullContent = '';
 
-        // Read stream
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          const chunk = decoder.decode(value);
-          const lines = chunk.split('\n');
-
-          for (const line of lines) {
-            if (line.startsWith('data: ') && line !== 'data: [DONE]') {
-              try {
-                const data = JSON.parse(line.slice(6));
-                if (data.content) {
-                  fullContent += data.content;
-                  contentEl.textContent = fullContent;
-                  messagesEl.scrollTop = messagesEl.scrollHeight;
-                }
-              } catch (e) {}
-            }
-          }
+        for await (const chunk of streamChat(provider, model, messages, apiKey)) {
+          fullContent += chunk;
+          contentEl.textContent = fullContent;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
         }
 
         messages.push({ role: 'assistant', content: fullContent });
@@ -508,22 +465,21 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    // Event listeners
-    sendBtn.addEventListener('click', sendMessage);
-    userInput.addEventListener('keydown', (e) => {
+    // ==========================================================================
+    // EVENT LISTENERS
+    // ==========================================================================
+    sendBtn.onclick = sendMessage;
+    userInput.onkeydown = (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         sendMessage();
       }
-    });
+    };
 
-    // Load saved API key
-    const savedKey = localStorage.getItem('apiKey');
-    if (savedKey) apiKeyInput.value = savedKey;
-    
-    apiKeyInput.addEventListener('change', () => {
-      localStorage.setItem('apiKey', apiKeyInput.value);
-    });
+    userInput.oninput = () => {
+      userInput.style.height = 'auto';
+      userInput.style.height = Math.min(userInput.scrollHeight, 120) + 'px';
+    };
   </script>
 </body>
 </html>
